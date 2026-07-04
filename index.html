@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HELIX — Parabolic Trough Solar Collector</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Cairo:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#070712;--bg2:#0c0c1e;--bg3:#111128;--bg4:#181830;
+  --white:#fff;--g2:#1a1a2e;--g4:#44445a;--g6:#66667a;--g9:#9999aa;--ga:#aaaabc;
+  --accent:#e8f4fd;--blue:#5b8fbb;--gold:#c8a96e;--gold2:#e8c98e;
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--bg);color:var(--white);font-family:'Outfit',sans-serif;cursor:none}
+
+/* CURSOR — light & fast */
+#cur{position:fixed;width:8px;height:8px;background:#fff;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s,background .15s}
+#curf{position:fixed;width:28px;height:28px;border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,0.35);transition:width .2s,height .2s,border-color .2s}
+body:has(a:hover) #cur,body:has(button:hover) #cur,body:has([onclick]:hover) #cur{width:14px;height:14px;background:#5ba3d9}
+body:has(a:hover) #curf,body:has(button:hover) #curf,body:has([onclick]:hover) #curf{width:44px;height:44px;border-color:#5ba3d9}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 55px;height:56px;display:flex;justify-content:space-between;align-items:center;background:rgba(7,7,18,0.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.05)}
+.nav-logo{height:32px;filter:none}
+.nav-links{display:flex;gap:22px;list-style:none}
+.nav-links a{color:rgba(255,255,255,0.42);text-decoration:none;font-size:.63rem;letter-spacing:.18em;text-transform:uppercase;font-family:'Space Mono',monospace;transition:color .25s}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{background:transparent;border:1px solid rgba(200,169,110,0.35);color:var(--gold);padding:7px 20px;font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;font-family:'Space Mono',monospace;cursor:pointer;transition:all .25s;border-radius:3px}
+.nav-cta:hover{background:var(--gold);color:#000}
+
+/* ===== WELCOME MODAL ===== */
+.welcome-modal{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(7,7,18,0.97);opacity:1;transition:opacity .6s}
+.welcome-modal.hidden{opacity:0;pointer-events:none}
+.wm-inner{max-width:460px;width:90%;text-align:center;padding:52px 40px}
+.wm-logo{height:110px;margin:0 auto 24px;display:block}
+.wm-title{font-family:'Outfit',sans-serif;font-size:2.8rem;font-weight:900;letter-spacing:-.04em;margin-bottom:6px;background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,0.55) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.wm-name-en{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.32em;text-transform:uppercase;color:rgba(200,169,110,0.7);margin-bottom:22px;font-weight:400}
+.wm-sub{font-size:.82rem;color:var(--g6);line-height:1.9;margin-bottom:28px;font-family:'Cairo',sans-serif}
+.wm-divider{width:40px;height:1px;background:var(--gold);margin:0 auto 24px;opacity:.4}
+.wm-btn{background:transparent;color:var(--gold);border:1px solid rgba(200,169,110,0.35);padding:13px 48px;font-family:'Space Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:all .25s;width:100%;border-radius:3px}
+.wm-btn:hover{background:var(--gold);color:#000}
+
+/* ===== HERO FULLSCREEN ===== */
+.hero{height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center;filter:brightness(.62) contrast(1.05) saturate(1.1)}
+.hero-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 120% 100% at 50% 0%,rgba(30,30,64,0.7) 0%,rgba(7,7,18,0.5) 60%)}
+.hero-rays{position:absolute;inset:0;background:conic-gradient(from 180deg at 50% -20%,transparent 0deg,rgba(200,169,110,0.04) 30deg,transparent 60deg,rgba(200,169,110,0.03) 90deg,transparent 120deg,rgba(200,169,110,0.04) 150deg,transparent 180deg);animation:rayRot 20s linear infinite;z-index:1;pointer-events:none}
+@keyframes rayRot{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);background-size:70px 70px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);z-index:1;pointer-events:none}
+.hero-glow{position:absolute;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(200,169,110,0.08) 0%,transparent 70%);top:-300px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:1}
+.hero-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hero-badge{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.3em;color:rgba(200,169,110,0.7);text-transform:uppercase;margin-bottom:20px;background:rgba(200,169,110,0.06);border:1px solid rgba(200,169,110,0.15);padding:6px 18px;border-radius:20px;display:inline-block}
+.hero-title{font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(38px,6vw,90px);line-height:1;text-align:center;margin-bottom:16px;background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,0.5) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.02em}
+.hero-sub{font-size:clamp(12px,1.4vw,17px);font-weight:400;letter-spacing:.12em;color:rgba(200,169,110,0.7);text-align:center;margin-bottom:44px;text-transform:uppercase}
+.hero-btns{display:flex;gap:14px;justify-content:center;margin-bottom:44px}
+.btn-w{background:#fff;color:#000;border:none;padding:13px 34px;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:700;letter-spacing:.04em;cursor:pointer;border-radius:3px;transition:background .2s}
+.btn-w:hover{background:#e8e8e8}
+.btn-g{background:transparent;color:var(--gold);border:1px solid rgba(200,169,110,0.35);padding:13px 34px;font-family:'Space Mono',monospace;font-size:.72rem;font-weight:400;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .25s}
+.btn-g:hover{background:rgba(200,169,110,0.08);border-color:rgba(200,169,110,0.6)}
+.hero-stats{display:flex;gap:50px;position:relative;z-index:2}
+.hs{text-align:center}
+.hs-n{font-family:'Outfit',sans-serif;font-weight:800;font-size:2.4rem;color:var(--gold);line-height:1}
+.hs-l{font-size:.62rem;color:var(--g6);letter-spacing:.1em;text-transform:uppercase;margin-top:4px;font-family:'Space Mono',monospace}
+.hero-scroll{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.35;font-family:'Space Mono',monospace;font-size:.52rem;color:var(--g6);letter-spacing:.15em;text-transform:uppercase}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--gold),transparent);animation:sl 2s ease-in-out infinite}
+@keyframes sl{0%,100%{opacity:.4;transform:scaleY(1)}50%{opacity:1;transform:scaleY(1.2)}}
+
+/* ===== SECTIONS ===== */
+section{padding:100px 60px}
+.s-label{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.28em;color:var(--gold);opacity:.75;text-transform:uppercase;font-weight:400;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.s-label::before{content:'';display:inline-block;width:20px;height:1px;background:var(--gold)}
+.s-title{font-family:'Outfit',sans-serif;font-size:clamp(32px,4.5vw,62px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-bottom:10px}
+.s-title .dim{color:var(--g4)}
+.s-sub{font-size:.9rem;color:var(--g6);max-width:500px;line-height:1.8;margin-bottom:50px;font-family:'Cairo',sans-serif}
+.divider{height:1px;background:linear-gradient(to right,transparent,var(--g2),transparent);margin:0 60px}
+
+/* ABOUT — Tesla-style split */
+.about-split{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--g2);margin-top:50px}
+.as-cell{padding:44px 48px;background:var(--bg)}
+.as-cell:hover{background:var(--bg2)}
+.as-num{font-size:3.5rem;font-weight:800;letter-spacing:-.04em;line-height:1;margin-bottom:6px;color:var(--gold)}
+.as-lbl{font-size:.65rem;letter-spacing:.12em;color:var(--g6);text-transform:uppercase;font-weight:500}
+.as-text{font-size:.9rem;color:var(--g6);line-height:1.9;font-family:'Cairo',sans-serif}
+.as-text strong{color:var(--white)}
+
+/* ===== TIMELINE — SpaceX style ===== */
+.tl-wrap{display:flex;flex-direction:column;max-width:760px;position:relative}
+.tl-wrap::before{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;background:var(--g2)}
+.tl-row{display:grid;grid-template-columns:1fr 64px;gap:0;padding:32px 0;border-bottom:1px solid var(--g2);position:relative;transition:padding-right .25s}
+.tl-row:hover{padding-right:8px}
+.tl-row:last-child{border-bottom:none}
+.tl-body{}
+.tl-tag{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px}
+.tl-title{font-size:1.15rem;font-weight:700;margin-bottom:6px;letter-spacing:-.02em}
+.tl-desc{font-size:.78rem;color:var(--g6);line-height:1.8;font-family:'Cairo',sans-serif}
+.tl-side{display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:0}
+.tl-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--g4);background:var(--bg);transition:all .25s;flex-shrink:0}
+.tl-row:hover .tl-dot{background:#fff;border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,0.4)}
+.tl-vline{flex:1;width:1px;background:var(--g2);margin-top:6px}
+
+/* ===== DESIGNS ===== */
+.designs-grid{display:grid;gap:3px}
+.dg-hero{display:grid;grid-template-columns:1.6fr 1fr;gap:3px;margin-bottom:3px}
+.dg-card{overflow:hidden;cursor:pointer;position:relative;background:var(--bg2)}
+.dg-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s,filter .4s;filter:brightness(.9)}
+.dg-card:hover img{transform:scale(1.04);filter:brightness(1)}
+.dg-label{position:absolute;bottom:0;left:0;right:0;padding:16px 20px;background:linear-gradient(transparent,rgba(0,0,0,0.9));transform:translateY(4px);opacity:0;transition:all .3s}
+.dg-card:hover .dg-label{opacity:1;transform:translateY(0)}
+.dg-label h4{font-size:.82rem;font-weight:600;margin-bottom:2px}
+.dg-label p{font-size:.62rem;color:var(--g6);font-family:'Inter',monospace;letter-spacing:.04em}
+.dg-row4{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:3px}
+.dg-technical{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:3px}
+.dg-tech-card{background:#f5f5f5;overflow:hidden;cursor:pointer;position:relative}
+.dg-tech-card img{width:100%;display:block;transition:transform .4s;filter:brightness(.95)}
+.dg-tech-card:hover img{transform:scale(1.03)}
+.dg-tech-label{padding:12px 16px;background:#efefef}
+.dg-tech-label h4{font-size:.72rem;font-weight:600;color:#111;margin-bottom:2px}
+.dg-tech-label p{font-size:.6rem;color:#666;font-family:'Inter',monospace}
+
+/* ===== BEHIND THE BUILD ===== */
+.build-full{position:relative;cursor:pointer;overflow:hidden;margin-bottom:3px}
+.build-full img{width:100%;height:520px;object-fit:cover;display:block;transition:transform .6s,filter .4s;filter:brightness(.75)}
+.build-full:hover img{transform:scale(1.02);filter:brightness(.9)}
+.build-full-label{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:44px 60px;background:linear-gradient(transparent 40%,rgba(0,0,0,.85))}
+.bfl-tag{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px}
+.bfl-title{font-size:2rem;font-weight:800;letter-spacing:-.03em;margin-bottom:4px}
+.bfl-sub{font-size:.8rem;color:var(--ga);font-family:'Cairo',sans-serif}
+.build-3{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:3px}
+.build-item{overflow:hidden;cursor:pointer;position:relative;aspect-ratio:4/3;background:var(--bg2)}
+.build-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s,filter .4s;filter:brightness(.88)}
+.build-item:hover img{transform:scale(1.06);filter:brightness(1)}
+.build-item-ov{position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.88));display:flex;align-items:flex-end;padding:14px;opacity:0;transition:opacity .3s}
+.build-item:hover .build-item-ov{opacity:1}
+.build-item-ov span{font-size:.72rem;font-weight:600;font-family:'Cairo',sans-serif}
+
+/* TANK */
+.tank-section{margin-top:60px}
+.tank-label{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--g6);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.tank-label::before{content:'';display:inline-block;width:16px;height:1px;background:var(--g4)}
+.tank-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+
+/* COMPONENTS — names only */
+.comp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.cc-name{padding:14px 18px;background:var(--bg2);border:1px solid var(--g2);font-size:.78rem;font-weight:500;color:var(--g9);cursor:pointer;transition:all .2s;letter-spacing:.02em;position:relative}
+.cc-name::after{content:'↗';position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:.65rem;color:var(--g4);transition:color .2s}
+.cc-name:hover{background:var(--bg3);color:#fff;border-color:var(--g4)}
+.cc-name:hover::after{color:var(--blue)}
+
+/* AMR GLOW ANIMATION */
+@keyframes amrGlow{
+  0%,100%{box-shadow:0 0 0 0 transparent}
+  25%{box-shadow:2px 0 18px rgba(106,176,224,.35),-2px 0 18px rgba(106,176,224,.35)}
+  50%{box-shadow:0 2px 18px rgba(106,176,224,.35),0 -2px 18px rgba(106,176,224,.35)}
+  75%{box-shadow:2px 0 18px rgba(106,176,224,.35),-2px 0 18px rgba(106,176,224,.35)}
+}
+@keyframes amrBorder{
+  0%{border-color:var(--g2)}
+  50%{border-color:rgba(106,176,224,.5)}
+  100%{border-color:var(--g2)}
+}
+.tm.amr-member{animation:amrBorder 3s ease-in-out infinite}
+.tm.amr-member .tm-av{animation:amrGlow 3s ease-in-out infinite;border-color:rgba(106,176,224,.4)}
+
+/* ===== VISIT ===== */
+.visit-hero{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--g2);margin-bottom:3px}
+.vh-text{background:var(--bg);padding:60px;display:flex;flex-direction:column;justify-content:center}
+.vh-img{overflow:hidden;cursor:pointer;position:relative;min-height:400px}
+.vh-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s,filter .4s;filter:brightness(.8)}
+.vh-img:hover img{transform:scale(1.04);filter:brightness(1)}
+.visit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.vi{overflow:hidden;cursor:pointer;position:relative;aspect-ratio:4/3;background:var(--bg2)}
+.vi img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s,filter .4s;filter:brightness(.78)}
+.vi:hover img{transform:scale(1.06);filter:brightness(1)}
+.vi-ov{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s}
+.vi:hover .vi-ov{opacity:1}
+.vi-ov span{font-size:.72rem;color:#fff;font-family:'Cairo',sans-serif;letter-spacing:.04em}
+
+/* ===== COMPETITIONS ===== */
+.comp-hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:3px}
+.ch-card{position:relative;overflow:hidden;cursor:pointer;aspect-ratio:16/9}
+.ch-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s,filter .4s;filter:brightness(.6) saturate(1.1)}
+.ch-card:hover img{transform:scale(1.04);filter:brightness(.8)}
+.ch-content{position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.9));display:flex;flex-direction:column;justify-content:flex-end;padding:28px 32px}
+.ch-tag{font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);font-weight:600;margin-bottom:7px}
+.ch-title{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.ch-sub{font-size:.7rem;color:var(--ga)}
+.comp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--g2);margin-bottom:60px}
+.cstat{padding:32px 40px;background:var(--bg);transition:background .25s}
+.cstat:hover{background:var(--bg2)}
+.cstat-n{font-size:2.8rem;font-weight:800;letter-spacing:-.04em;margin-bottom:4px}
+.cstat-l{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--g6)}
+.comp-gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.cg{overflow:hidden;cursor:pointer;position:relative;aspect-ratio:4/3}
+.cg img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.75);transition:transform .5s,filter .4s}
+.cg:hover img{transform:scale(1.06);filter:brightness(1)}
+
+/* ===== SUPERVISORS — clickable ===== */
+.sup-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--g2);margin-bottom:3px}
+.sup-card{background:var(--bg);padding:48px 52px;cursor:pointer;transition:background .25s;position:relative;overflow:hidden}
+.sup-card::after{content:'عرض الصورة →';position:absolute;bottom:18px;left:52px;font-size:.58rem;letter-spacing:.1em;color:var(--blue);opacity:0;transition:opacity .25s;font-weight:600}
+.sup-card:hover{background:var(--bg2)}
+.sup-card:hover::after{opacity:1}
+.sup-name{font-size:1.5rem;font-weight:800;letter-spacing:-.03em;margin-bottom:6px;transition:color .25s}
+.sup-card:hover .sup-name{color:var(--blue)}
+.sup-role{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--g6);font-weight:500;margin-bottom:14px}
+.sup-dept{font-size:.8rem;color:var(--g6);line-height:1.7;font-family:'Cairo',sans-serif}
+
+/* SUP PHOTO MODAL */
+.sup-modal{position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.sup-modal.open{opacity:1;pointer-events:all}
+.sm-inner{max-width:640px;width:92%;text-align:center}
+.sm-name{font-size:1rem;letter-spacing:.25em;text-transform:uppercase;color:var(--g6);margin-bottom:16px;font-weight:500}
+.sm-img{width:100%;max-height:70vh;object-fit:contain;display:block;border:1px solid var(--g2)}
+.sm-close{margin-top:20px;background:none;border:1px solid var(--g4);color:var(--g6);padding:10px 28px;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.sm-close:hover{border-color:#fff;color:#fff}
+
+/* ===== TEAM — Amr Special ===== */
+.amr-hero{display:grid;grid-template-columns:1fr 1.2fr;gap:1px;background:var(--g2);margin-bottom:40px;position:relative;overflow:hidden}
+.amr-hero::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(91,163,217,.05),transparent);pointer-events:none;z-index:1}
+.amr-text{background:var(--bg);padding:52px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+.amr-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(91,163,217,.1);border:1px solid rgba(91,163,217,.25);padding:5px 14px;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:20px;font-weight:600;border-radius:2px;width:fit-content}
+.amr-badge::before{content:'✦';color:var(--blue)}
+.amr-name{font-size:2.2rem;font-weight:800;letter-spacing:-.04em;margin-bottom:6px}
+.amr-role{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--g6);margin-bottom:18px;font-weight:500}
+.amr-desc{font-size:.85rem;color:var(--g6);line-height:1.9;font-family:'Cairo',sans-serif;max-width:380px}
+.amr-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.amr-tag{font-size:.55rem;padding:4px 10px;border:1px solid var(--g2);color:var(--g6);letter-spacing:.08em;text-transform:uppercase;border-radius:2px}
+.amr-duration{margin-top:20px;padding-top:16px;border-top:1px solid var(--g2);font-size:.65rem;letter-spacing:.1em;color:var(--blue);text-transform:uppercase;font-weight:600}
+.amr-photos{display:grid;grid-template-rows:1fr 1fr;gap:3px;position:relative;z-index:2}
+.amr-photo{overflow:hidden;cursor:pointer;position:relative}
+.amr-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s,filter .4s;filter:brightness(.78)}
+.amr-photo:hover img{transform:scale(1.04);filter:brightness(1)}
+
+/* TEAM LIST */
+.team-list{display:flex;flex-direction:column;gap:1px;background:var(--g2)}
+.tm{display:grid;grid-template-columns:52px 68px 1fr auto;align-items:center;gap:20px;padding:16px 20px;background:var(--bg);cursor:pointer;transition:background .2s;position:relative}
+.tm:hover{background:var(--bg2)}
+.tm-n{font-size:1rem;font-weight:700;color:var(--g2);text-align:center;font-variant-numeric:tabular-nums}
+.tm-av{width:56px;height:56px;border-radius:50%;object-fit:cover;display:block;border:1.5px solid var(--g2);transition:border-color .25s}
+.tm:hover .tm-av{border-color:var(--g6)}
+.tm-info h3{font-size:.88rem;font-weight:600;margin-bottom:2px;letter-spacing:-.01em}
+.tm-info p{font-size:.6rem;color:var(--g6);letter-spacing:.04em}
+.tm-badge{font-size:.5rem;padding:3px 10px;letter-spacing:.1em;text-transform:uppercase;border-radius:2px;white-space:nowrap;font-weight:600}
+.tm-badge.tl{background:#fff;color:#000}
+.tm-badge.dev{background:rgba(91,163,217,.15);color:var(--blue);border:1px solid rgba(91,163,217,.3)}
+
+/* ===== GATHERINGS ===== */
+.gath-hero{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:3px}
+.gh{overflow:hidden;cursor:pointer;position:relative;aspect-ratio:16/10}
+.gh img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s,filter .4s;filter:brightness(.75)}
+.gh:hover img{transform:scale(1.04);filter:brightness(1)}
+.gh-cap{position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.88));display:flex;flex-direction:column;justify-content:flex-end;padding:20px 24px;opacity:0;transition:opacity .3s}
+.gh:hover .gh-cap{opacity:1}
+.gh-cap h3{font-size:.9rem;font-weight:700;margin-bottom:2px}
+.gh-cap p{font-size:.65rem;color:var(--ga);font-family:'Cairo',sans-serif}
+.gath-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.gi-small{overflow:hidden;cursor:pointer;position:relative;aspect-ratio:4/3}
+.gi-small img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.75);transition:transform .4s,filter .3s}
+.gi-small:hover img{transform:scale(1.06);filter:brightness(1)}
+
+/* ===== VIDEO ===== */
+.video-section{background:#000;position:relative;overflow:hidden}
+.video-inner{position:relative;width:100%;padding:0}
+.video-inner video{width:100%;max-height:80vh;display:block;object-fit:cover}
+.video-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.5) 0%,transparent 15%,transparent 85%,rgba(0,0,0,.5) 100%);pointer-events:none}
+.video-cap{text-align:center;padding:16px 20px 0;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--g6)}
+
+/* ===== CONTACT ===== */
+.contact-wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:start}
+.contact-links{display:flex;flex-direction:column;gap:1px;background:var(--g2);margin-top:32px}
+.cl{display:flex;align-items:center;gap:16px;padding:18px 24px;background:var(--bg);text-decoration:none;color:rgba(255,255,255,.5);transition:all .2s}
+.cl:hover{background:var(--bg2);color:#fff}
+.cl-icon{width:28px;text-align:center;font-size:.75rem;color:var(--g6)}
+.cl-main{font-size:.85rem;font-family:'Cairo',sans-serif}
+.cl-tag{font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--g6);margin-bottom:1px}
+.qr-card{background:var(--bg2);border:1px solid var(--g2);padding:20px;text-align:center;margin-top:32px}
+.qr-card img{width:140px;height:140px;object-fit:contain;display:block;margin:0 auto 12px}
+.qr-lbl{font-size:.58rem;letter-spacing:.1em;color:var(--g6);text-transform:uppercase}
+
+/* FOOTER */
+footer{padding:60px;border-top:1px solid var(--g2);background:var(--bg)}
+.ft-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;margin-bottom:40px}
+.ft-logo{height:20px;filter:brightness(0) invert(1);margin-bottom:12px;display:block}
+.ft-desc{font-size:.78rem;color:var(--g6);line-height:1.9;font-family:'Cairo',sans-serif}
+.ft-h{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--g4);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--g2)}
+.ft-links{list-style:none;display:flex;flex-direction:column;gap:8px}
+.ft-links a{color:var(--g6);text-decoration:none;font-size:.8rem;font-family:'Cairo',sans-serif;transition:color .2s}
+.ft-links a:hover{color:#fff}
+.ft-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:20px;border-top:1px solid var(--g2)}
+.ft-copy{font-size:.58rem;letter-spacing:.1em;color:var(--g4)}
+.ft-btu{display:flex;align-items:center;gap:10px}
+.ft-btu img{height:24px;filter:brightness(0) invert(.5)}
+
+/* LIGHTBOX */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:9000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.lb.open{opacity:1;pointer-events:all}
+.lb-img{max-width:90vw;max-height:88vh;object-fit:contain;display:block}
+.lb-x{position:absolute;top:20px;right:20px;background:none;border:1px solid var(--g4);color:var(--g6);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:.9rem;transition:all .2s}
+.lb-x:hover{border-color:#fff;color:#fff}
+.lbn{position:absolute;top:50%;transform:translateY(-50%);background:none;border:1px solid var(--g4);color:var(--g6);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1rem;transition:all .2s}
+.lbn:hover{border-color:#fff;color:#fff}
+.lbp{right:20px}.lbnx{left:20px}
+.lb-info{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:.58rem;letter-spacing:.15em;color:var(--g6)}
+
+/* MEMBER MODAL */
+.mem-modal{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.mem-modal.open{opacity:1;pointer-events:all}
+.mm-inner{background:var(--bg2);border:1px solid var(--g2);padding:36px;max-width:340px;width:90%;text-align:center}
+.mm-img{width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 16px;border:1.5px solid var(--g4)}
+.mm-name{font-size:1.05rem;font-weight:700;margin-bottom:4px;letter-spacing:-.01em}
+.mm-role{font-size:.6rem;color:var(--g6);letter-spacing:.08em;text-transform:uppercase}
+.mm-close{margin-top:20px;background:none;border:1px solid var(--g4);color:var(--g6);padding:8px 24px;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .2s;width:100%}
+.mm-close:hover{border-color:#fff;color:#fff}
+
+/* FADE */
+.fu{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s ease}
+.fu.vis{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="curf"></div>
+
+<!-- WELCOME MODAL -->
+<div class="welcome-modal" id="welcomeModal">
+  <div class="wm-inner">
+    <img src="images/logo_new.png" alt="HELIX" class="wm-logo">
+    <div class="wm-title">HELIX</div>
+    <div class="wm-name-en">Parabolic Trough Solar Collector</div>
+    <div class="wm-divider"></div>
+    <p class="wm-sub">جامعة بني سويف التكنولوجية · 2025<br>طاقة نظيفة · تصميم هندسي · إبداع مصري</p>
+    <button class="wm-btn" onclick="closeWelcome()">اكتشف المشروع</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <img src="images/logo_new.png" alt="HELIX" class="nav-logo">
+  <ul class="nav-links">
+    <li><a href="#about">المشروع</a></li>
+    <li><a href="#timeline">المراحل</a></li>
+    <li><a href="#designs">التصاميم</a></li>
+    <li><a href="#work">التنفيذ</a></li>
+    <li><a href="#visit">الزيارة</a></li>
+    <li><a href="#competitions">المسابقات</a></li>
+    <li><a href="#supervisors">المشرفون</a></li>
+    <li><a href="#team">الفريق</a></li>
+    <li><a href="#contact">تواصل</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">تواصل معنا</button>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <div class="hero-bg">
+    <img src="images/hero_prof_hassan.jpeg" alt="HELIX" id="heroBg">
+  </div>
+  <div class="hero-rays"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Beni-Suef Technological University — 2025</div>
+    <h1 class="hero-title">Parabolic Trough<br>Solar Collector</h1>
+    <div class="hero-sub">HELIX Project — Clean Energy Innovation</div>
+    <div class="hero-btns">
+      <button class="btn-w" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">اكتشف المشروع</button>
+      <button class="btn-g" onclick="document.getElementById('designs').scrollIntoView({behavior:'smooth'})">التصاميم</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hs"><div class="hs-n counter" data-target="14" data-suffix="">0</div><div class="hs-l">عضو</div></div>
+      <div class="hs"><div class="hs-n counter" data-target="80" data-suffix="%">0%</div><div class="hs-l">كفاءة</div></div>
+      <div class="hs"><div class="hs-n counter" data-target="0" data-suffix="">0</div><div class="hs-l">انبعاثات CO₂</div></div>
+    </div>
+  </div>
+  <div class="hero-scroll"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section id="about" class="fu">
+  <div class="s-label">01 — عن المشروع</div>
+  <h2 class="s-title">About the <span class="dim">Project</span></h2>
+  <div class="about-split">
+    <div class="as-cell" style="grid-column:span 2">
+      <p class="as-text" style="font-size:1rem;max-width:700px;line-height:2">مشروع <strong>HELIX</strong> هو نظام متكامل لجمع الطاقة الشمسية باستخدام تقنية <strong>Parabolic Trough</strong>، يركّز أشعة الشمس على أنابيب امتصاص حرارية مطلية بالأسود لتسخين سائل وتخزين الطاقة في خزان حراري مع ملف نحاسي داخلي. النظام مزوّد بتتبع آلي للشمس ولوحة تحكم ذكية.</p>
+    </div>
+    <div class="as-cell">
+      <div class="as-num counter" data-target="14" data-suffix="">0</div>
+      <div class="as-lbl">عضو في الفريق</div>
+    </div>
+    <div class="as-cell" style="background:var(--white)">
+      <div class="as-num" style="color:#000">80%</div>
+      <div class="as-lbl" style="color:#666">كفاءة التحويل الحراري</div>
+    </div>
+    <div class="as-cell">
+      <div class="as-num counter" data-target="7" data-suffix="">0</div>
+      <div class="as-lbl">مراحل تنفيذ</div>
+    </div>
+    <div class="as-cell">
+      <div class="as-num counter" data-target="2" data-suffix="">0</div>
+      <div class="as-lbl">مشرف أكاديمي</div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== TIMELINE ===== -->
+<section id="timeline" class="fu">
+  <div class="s-label">02 — مراحل المشروع</div>
+  <h2 class="s-title">Project <span class="dim">Timeline</span></h2>
+  <div class="tl-wrap">
+    <div class="tl-row"><div class="tl-body"><div class="tl-tag">Phase 01 · Research</div><div class="tl-title">البحث والدراسة النظرية</div><div class="tl-desc">دراسة تقنية Parabolic Trough — حسابات الكفاءة الحرارية — اختيار المواد الأنسب — دراسة الجدوى</div></div><div class="tl-side"><div class="tl-dot"></div><div class="tl-vline"></div></div></div>
+    <div class="tl-row"><div class="tl-body"><div class="tl-tag">Phase 02 · CAD Design</div><div class="tl-title">التصميم الهندسي ثلاثي الأبعاد</div><div class="tl-desc">SolidWorks Full Assembly — تصميم الهيكل الحامل والمرآة والمحامل ولوحة التحكم والخزان الحراري</div></div><div class="tl-side"><div class="tl-dot"></div><div class="tl-vline"></div></div></div>
+    <div class="tl-row"><div class="tl-body"><div class="tl-tag">Phase 03 · Fabrication</div><div class="tl-title">التصنيع والقطع بالليزر</div><div class="tl-desc">SmarTech CNC Laser Cutting — قطع الفولاذ بدقة عالية — لحام الهيكل — تصنيع الخزان الحراري الأسطواني</div></div><div class="tl-side"><div class="tl-dot"></div><div class="tl-vline"></div></div></div>
+    <div class="tl-row"><div class="tl-body"><div class="tl-tag">Phase 04 · Assembly</div><div class="tl-title">تجميع المرآة والهيكل</div><div class="tl-desc">تركيب الإطار الفولاذي — تثبيت المحامل SKF — تجميع المرآة الانعكاسية — تركيب الأنبوب الزجاجي</div></div><div class="tl-side"><div class="tl-dot"></div><div class="tl-vline"></div></div></div>
+    <div class="tl-row"><div class="tl-body"><div class="tl-tag">Phase 05 · Tank</div><div class="tl-title">تصنيع الخزان الحراري</div><div class="tl-desc">لحام الخزان الأسطواني — الملف النحاسي الداخلي — طلاء أسود حراري عالي الامتصاصية — غطاء مثبت بالمسامير</div></div><div class="tl-side"><div class="tl-dot"></div><div class="tl-vline"></div></div></div>
+    <div class="tl-row"><div class="tl-body"><div class="tl-tag">Phase 06 · Electrical</div><div class="tl-title">النظام الكهربائي ولوحة التحكم</div><div class="tl-desc">Arduino Mega — L298N Driver — Solar Charge Controller — Linear Actuator — Relay Modules — DHT Sensor — LCD Display</div></div><div class="tl-side"><div class="tl-dot"></div><div class="tl-vline"></div></div></div>
+    <div class="tl-row"><div class="tl-body"><div class="tl-tag">Phase 07 · Testing</div><div class="tl-title">الاختبار الميداني والتحقق</div><div class="tl-desc">اختبار تتبع الشمس تلقائياً — قياس درجات الحرارة — التحقق من كفاءة التركيز الضوئي — عرض المشروع أمام اللجان</div></div><div class="tl-side"><div class="tl-dot"></div></div></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== DESIGNS ===== -->
+<section id="designs" class="fu">
+  <div class="s-label">03 — التصاميم الهندسية</div>
+  <h2 class="s-title">Engineering <span class="dim">Designs</span></h2>
+  <div class="dg-hero">
+    <div class="dg-card" style="aspect-ratio:16/9" onclick="openLb('designs',0)"><img src="images/cad_angle1.jpeg" alt="" loading="lazy"><div class="dg-label"><h4>النموذج الكامل — المنظر الأمامي</h4><p>Full Assembly · Front View</p></div></div>
+    <div style="display:grid;grid-template-rows:1fr 1fr;gap:3px">
+      <div class="dg-card" onclick="openLb('designs',1)"><img src="images/cad_full_dark.jpeg" alt="" loading="lazy" style="height:100%;object-fit:cover"><div class="dg-label"><h4>النموذج مع الخزان</h4><p>Full Assembly + Tank</p></div></div>
+      <div class="dg-card" onclick="openLb('designs',2)"><img src="images/cad_box_closeup.jpeg" alt="" loading="lazy" style="height:100%;object-fit:cover"><div class="dg-label"><h4>لوحة التحكم</h4><p>Control Box · CAD Detail</p></div></div>
+    </div>
+  </div>
+  <div class="dg-row4">
+    <div class="dg-card" style="aspect-ratio:4/3" onclick="openLb('designs',3)"><img src="images/cad_side.jpeg" alt="" loading="lazy"><div class="dg-label"><h4>المنظر الجانبي</h4><p>Side View</p></div></div>
+    <div class="dg-card" style="aspect-ratio:4/3" onclick="openLb('designs',4)"><img src="images/cad_bearing_detail.jpeg" alt="" loading="lazy"><div class="dg-label"><h4>نظام المحامل</h4><p>Bearing System</p></div></div>
+    <div class="dg-card" style="aspect-ratio:4/3" onclick="openLb('designs',5)"><img src="images/cad_tank_detail.jpeg" alt="" loading="lazy"><div class="dg-label"><h4>الخزان الحراري</h4><p>Thermal Tank</p></div></div>
+    <div class="dg-card" style="aspect-ratio:4/3" onclick="openLb('designs',6)"><img src="images/cad_team_close.jpeg" alt="" loading="lazy"><div class="dg-label"><h4>لوحة الفريق</h4><p>Team Plate</p></div></div>
+  </div>
+  <div class="dg-row4" style="margin-top:3px">
+    <div class="dg-card" style="aspect-ratio:4/3" onclick="openLb('designs',7)"><img src="images/cad_pulley_detail.jpeg" alt="" loading="lazy"><div class="dg-label"><h4>البكرة</h4><p>Pulley Detail</p></div></div>
+    <div class="dg-card" style="aspect-ratio:4/3" onclick="openLb('designs',8)"><img src="images/cad_frame_joint.jpeg" alt="" loading="lazy"><div class="dg-label"><h4>وصلة الإطار</h4><p>Frame Joint</p></div></div>
+    <div class="dg-card" style="aspect-ratio:4/3" onclick="openLb('designs',9)"><img src="images/cad_bearing2.jpeg" alt="" loading="lazy"><div class="dg-label"><h4>المحمل — زاوية ثانية</h4><p>Bearing Alt View</p></div></div>
+    <div class="dg-card" style="aspect-ratio:4/3" onclick="openLb('designs',10)"><img src="images/cad_front.jpeg" alt="" loading="lazy"><div class="dg-label"><h4>المنظر الأمامي الكامل</h4><p>Full Front View</p></div></div>
+  </div>
+  <div class="dg-technical">
+    <div class="dg-tech-card" onclick="openLb('designs',11)"><img src="images/cad_drawing2.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>الرسم الهندسي — البكرة</h4><p>Technical Drawing · Pulley</p></div></div>
+    <div class="dg-tech-card" onclick="openLb('designs',12)"><img src="images/cad_drawing1.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>الرسم الهندسي — حامل المستقبل</h4><p>Technical Drawing · Receiver Holder</p></div></div>
+  </div>
+
+  <!-- SolidWorks Engineering Drawings -->
+  <div style="margin-top:40px">
+    <div class="s-label" style="margin-bottom:16px">رسومات SolidWorks — كل الأجزاء</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px">
+      <div class="dg-tech-card" onclick="openLb('sw',0)"><img src="images/cad_sw/sw_assem1.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>Assembly 1</h4><p>Full Assembly</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',1)"><img src="images/cad_sw/sw_assem5.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>Assembly 5</h4><p>Sub Assembly</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',2)"><img src="images/cad_sw/sw_assem5_1.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>Assembly 5.1</h4><p>Detail</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',3)"><img src="images/cad_sw/sw_assem5_2.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>Assembly 5.2</h4><p>Detail</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',4)"><img src="images/cad_sw/sw_assem5_3.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>Assembly 5.3</h4><p>Detail</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',5)"><img src="images/cad_sw/sw_ldr_all.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>LDR All</h4><p>LDR Assembly</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',6)"><img src="images/cad_sw/sw_ldr_assembly.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>LDR Assembly</h4><p>LDR Full</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',7)"><img src="images/cad_sw/sw_arm2.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>Arm 2</h4><p>Tracking Arm</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',8)"><img src="images/cad_sw/sw_stand.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>Stand</h4><p>Main Stand</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',9)"><img src="images/cad_sw/sw_part1.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>Part 1</h4><p>Component</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',10)"><img src="images/cad_sw/sw_srabntyna.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>Serpentine</h4><p>Pipe Route</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',11)"><img src="images/cad_sw/sw_cover.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>الغطاء</h4><p>Cover</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',12)"><img src="images/cad_sw/sw_base.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>القاعدة</h4><p>Base</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',13)"><img src="images/cad_sw/sw_final2.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>النهائي 2</h4><p>Final Assembly 2</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',14)"><img src="images/cad_sw/sw_wall_ldr.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>حائط LDR</h4><p>LDR Wall</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',15)"><img src="images/cad_sw/sw_lock_ring.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>حلقة القفل</h4><p>Lock Ring</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',16)"><img src="images/cad_sw/sw_track_arm.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>دراع التراك</h4><p>Tracking Arm</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',17)"><img src="images/cad_sw/sw_stand_ldr.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>ستاند قاعدة LDR</h4><p>LDR Base Stand</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',18)"><img src="images/cad_sw/sw_final3.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>فلين</h4><p>Flange</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',19)"><img src="images/cad_sw/sw_base_ldr.png" alt="" loading="lazy"><div class="dg-tech-label"><h4>قاعدة LDR</h4><p>LDR Base</p></div></div>
+      <div class="dg-tech-card" onclick="openLb('sw',20)"><img src="images/sw_نهائي_2_للدراع31.jpg" alt="" loading="lazy"><div class="dg-tech-label"><h4>نهائي للدراع</h4><p>Final Arm Drawing</p></div></div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== BEHIND THE BUILD ===== -->
+<section id="work" class="fu" style="padding:100px 0">
+  <div style="padding:0 60px 50px">
+    <div class="s-label">04 — خلف الكواليس</div>
+    <h2 class="s-title">Behind <span class="dim">The Build</span></h2>
+  </div>
+  <div class="build-full" onclick="openLb('work',0)">
+    <img src="images/elec_control_box.jpeg" alt="">
+    <div class="build-full-label">
+      <div class="bfl-tag">Electrical System</div>
+      <div class="bfl-title">لوحة التحكم الكاملة</div>
+      <div class="bfl-sub">النظام الكهربائي المتكامل — Solar Charge Controller · Arduino · Power Supply</div>
+    </div>
+  </div>
+  <div class="build-3" style="margin-top:3px">
+    <div class="build-item" onclick="openLb('work',1)"><img src="images/elec_relay_box.jpeg" alt="" loading="lazy"><div class="build-item-ov"><span>صندوق الريلاي — Arduino + Relays</span></div></div>
+    <div class="build-item" onclick="openLb('work',2)"><img src="images/work_laser_machine.jpeg" alt="" loading="lazy"><div class="build-item-ov"><span>ماكينة الليزر — SmarTech CNC</span></div></div>
+    <div class="build-item" onclick="openLb('work',3)"><img src="images/elec_control_box2.jpeg" alt="" loading="lazy"><div class="build-item-ov"><span>داخل لوحة التحكم</span></div></div>
+  </div>
+
+  <!-- TANK -->
+  <div class="tank-section" style="padding:0 60px">
+    <div class="tank-label">الخزان الحراري — مراحل التصنيع</div>
+    <div class="tank-grid">
+      <div class="build-item" onclick="openLb('work',4)"><img src="images/tank_welding.jpeg" alt="" loading="lazy"><div class="build-item-ov"><span>لحام الخزان</span></div></div>
+      <div class="build-item" onclick="openLb('work',5)"><img src="images/tank_body.jpeg" alt="" loading="lazy"><div class="build-item-ov"><span>جسم الخزان</span></div></div>
+      <div class="build-item" onclick="openLb('work',6)"><img src="images/copper_coil.jpeg" alt="" loading="lazy"><div class="build-item-ov"><span>الملف النحاسي الداخلي</span></div></div>
+      <div class="build-item" onclick="openLb('work',7)"><img src="images/tank_black_top.jpeg" alt="" loading="lazy"><div class="build-item-ov"><span>بعد الطلاء الأسود</span></div></div>
+      <div class="build-item" onclick="openLb('work',8)"><img src="images/tank_black_side.jpeg" alt="" loading="lazy"><div class="build-item-ov"><span>الخزان الجاهز</span></div></div>
+      <div class="build-item" onclick="openLb('work',9)"><img src="images/tank_cap.jpeg" alt="" loading="lazy"><div class="build-item-ov"><span>غطاء الخزان</span></div></div>
+    </div>
+  </div>
+
+  <!-- COMPONENTS -->
+  <div class="comp-section" style="padding:0 60px">
+    <div class="tank-label">المكونات الكهربائية</div>
+    <div class="comp-grid">
+      <div class="cc-name" onclick="openLb('components',0)">Arduino MEGA</div>
+      <div class="cc-name" onclick="openLb('components',1)">Arduino UNO</div>
+      <div class="cc-name" onclick="openLb('components',2)">L298N Motor Driver</div>
+      <div class="cc-name" onclick="openLb('components',3)">4-Relay Module</div>
+      <div class="cc-name" onclick="openLb('components',4)">DHT Sensor</div>
+      <div class="cc-name" onclick="openLb('components',5)">LCD + I2C Display</div>
+      <div class="cc-name" onclick="openLb('components',6)">Power Supply 12V</div>
+      <div class="cc-name" onclick="openLb('components',7)">Schneider iC60H</div>
+      <div class="cc-name" onclick="openLb('components',8)">Himel HDB3wN</div>
+      <div class="cc-name" onclick="openLb('components',9)">Indicator Lights</div>
+      <div class="cc-name" onclick="openLb('components',10)">Buzzer Kemas 24V</div>
+      <div class="cc-name" onclick="openLb('components',11)">Potentiometer</div>
+      <div class="cc-name" onclick="openLb('components',12)">Linear Actuator</div>
+      <div class="cc-name" onclick="openLb('components',13)">SKF Pillow Bearing</div>
+      <div class="cc-name" onclick="openLb('components',14)">Terminal Blocks HT5</div>
+      <div class="cc-name" onclick="openLb('components',15)">لوحة الفريق HELIX</div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== VISIT ===== -->
+<section id="visit" class="fu" style="padding:100px 0">
+  <div style="padding:0 60px 0">
+    <div class="s-label">05 — الزيارة الميدانية</div>
+  </div>
+  <div class="visit-hero">
+    <div class="vh-text">
+      <h2 class="s-title" style="margin-bottom:16px">SRTA City <span class="dim">Field Visit</span></h2>
+      <p style="font-size:.9rem;color:var(--g6);line-height:1.9;max-width:360px;font-family:'Cairo',sans-serif;margin-bottom:28px">زيارة ميدانية لمحطة الطاقة الشمسية في مدينة الأبحاث العلمية. الفريق ارتدى معدات السلامة وتجوّل داخل منظومة Parabolic Trough الحقيقية.</p>
+      <div style="display:flex;gap:32px">
+        <div><div style="font-size:2rem;font-weight:800;letter-spacing:-.04em">9</div><div style="font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--g6)">صور الزيارة</div></div>
+        <div><div style="font-size:2rem;font-weight:800;letter-spacing:-.04em">14</div><div style="font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--g6)">عضو حضر</div></div>
+      </div>
+    </div>
+    <div class="vh-img" onclick="openLb('visit',1)"><img src="images/visit_2.jpeg" alt="" loading="lazy"></div>
+  </div>
+  <div class="visit-grid" style="margin-top:3px">
+    <div class="vi" onclick="openLb('visit',2)"><img src="images/visit_3.jpeg" alt="" loading="lazy"><div class="vi-ov"><span>لحظة في المحطة</span></div></div>
+    <div class="vi" onclick="openLb('visit',3)"><img src="images/visit_4.jpeg" alt="" loading="lazy"><div class="vi-ov"><span>الفريق بالمحطة</span></div></div>
+    <div class="vi" onclick="openLb('visit',6)"><img src="images/visit_7.jpeg" alt="" loading="lazy"><div class="vi-ov"><span>جولة في المحطة</span></div></div>
+    <div class="vi" onclick="openLb('visit',7)"><img src="images/visit_8.jpeg" alt="" loading="lazy"><div class="vi-ov"><span>مع المشرفين</span></div></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== COMPETITIONS ===== -->
+<section id="competitions" class="fu" style="padding:100px 0">
+  <div style="padding:0 60px 50px">
+    <div class="s-label">06 — المسابقات والفعاليات</div>
+    <h2 class="s-title">Competitions <span class="dim">& Events</span></h2>
+  </div>
+  <div class="comp-hero-grid">
+    <div class="ch-card" onclick="openLb('competitions',0)"><img src="images/comp_team_prof.jpeg" alt="" loading="lazy"><div class="ch-content"><div class="ch-tag">Final Review · BTU 2025</div><div class="ch-title">عرض المشروع النهائي</div><div class="ch-sub">الفريق مع المشرف — Beni-Suef Technological University</div></div></div>
+    <div class="ch-card" onclick="openLb('competitions',1)"><img src="images/pres_judge.jpeg" alt="" loading="lazy"><div class="ch-content"><div class="ch-tag">Jury Review</div><div class="ch-title">مراجعة لجنة التحكيم</div><div class="ch-sub">تقديم الدراسة الهندسية أمام اللجنة الأكاديمية</div></div></div>
+  </div>
+  <div class="comp-stats">
+    <div class="cstat"><div class="cstat-n counter" data-target="2" data-suffix="">0</div><div class="cstat-l">فعالية رسمية</div></div>
+    <div class="cstat"><div class="cstat-n counter" data-target="14" data-suffix="">0</div><div class="cstat-l">عضو مشارك</div></div>
+    <div class="cstat"><div class="cstat-n counter" data-target="1" data-suffix="">0</div><div class="cstat-l">YLF Climate Leaders</div></div>
+  </div>
+  <div class="comp-gallery" style="padding:0">
+    <div class="cg" onclick="openLb('competitions',2)"><img src="images/comp_amr_exhibition.jpeg" alt="" loading="lazy"></div>
+    <div class="cg" onclick="openLb('competitions',3)"><img src="images/comp_team_prof2.jpeg" alt="" loading="lazy"></div>
+    <div class="cg" onclick="openLb('competitions',4)"><img src="images/comp_discussion.jpeg" alt="" loading="lazy"></div>
+    <div class="cg" onclick="openLb('competitions',5)"><img src="images/comp_upskill.jpeg" alt="" loading="lazy"></div>
+    <div class="cg" onclick="openLb('competitions',6)"><img src="images/comp_four_members.jpeg" alt="" loading="lazy"></div>
+    <div class="cg" onclick="openLb('competitions',7)"><img src="images/pres_selvia.jpeg" alt="" loading="lazy"></div>
+    <div class="cg" onclick="openLb('competitions',8)"><img src="images/pres_hadeer.jpeg" alt="" loading="lazy"></div>
+    <div class="cg" onclick="openLb('competitions',9)"><img src="images/pres_amr_laptop.jpeg" alt="" loading="lazy"></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== SUPERVISORS ===== -->
+<section id="supervisors" class="fu">
+  <div class="s-label">07 — الإشراف الأكاديمي</div>
+  <h2 class="s-title">Project <span class="dim">Supervisors</span></h2>
+  <p class="s-sub">اضغط على اسم أي مشرف لرؤية صورته مع الفريق</p>
+  <div class="sup-grid">
+    <div class="sup-card" onclick="openSupModal('prof_hassan','Prof. Dr. Mohamed Hassan','images/hero_prof_hassan.jpeg')">
+      <div class="sup-name">Prof. Dr. Mohamed Hassan</div>
+      <div class="sup-role">Project Supervisor</div>
+      <div class="sup-dept">أستاذ هندسة الطاقة · مشرف المشروع الرئيسي · جامعة بني سويف التكنولوجية</div>
+    </div>
+    <div class="sup-card" onclick="openSupModal('dr_sherif','Dr. Sherif Kamal','images/sup_sherif_team.jpeg')">
+      <div class="sup-name">Dr. Sherif Kamal</div>
+      <div class="sup-role">Subject Matter Specialist</div>
+      <div class="sup-dept">متخصص في أنظمة الطاقة الشمسية · المشرف التقني على المشروع</div>
+    </div>
+  </div>
+</section>
+
+<!-- SUP MODAL -->
+<div class="sup-modal" id="supModal">
+  <div class="sm-inner">
+    <div class="sm-name" id="smName"></div>
+    <img id="smImg" src="" alt="" class="sm-img">
+    <button class="sm-close" onclick="closeSupModal()">إغلاق</button>
+  </div>
+</div>
+<div class="divider"></div>
+
+<!-- ===== TEAM ===== -->
+<section id="team" class="fu">
+  <div class="s-label">08 — فريق العمل</div>
+  <h2 class="s-title">The <span class="dim">Team</span></h2>
+  <p style="font-size:.8rem;color:var(--g6);margin-bottom:28px;font-family:'Cairo',sans-serif">14 عضواً · اضغط على أي عضو لمعرفة تفاصيله</p>
+  <div class="team-list" id="teamList"></div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== GATHERINGS ===== -->
+<section id="gatherings" class="fu" style="padding:100px 0">
+  <div style="padding:0 60px 50px">
+    <div class="s-label">09 — لحظات الفريق</div>
+    <h2 class="s-title">Team <span class="dim">Moments</span></h2>
+  </div>
+  <div class="gath-hero">
+    <div class="gh" onclick="openLb('gathering',0)"><img src="images/gathering_university.jpeg" alt="" loading="lazy"><div class="gh-cap"><h3>أمام جامعة بني سويف التكنولوجية</h3><p>الفريق مع المشروع في الحرم الجامعي</p></div></div>
+    <div class="gh" onclick="openLb('gathering',1)"><img src="images/comp_flowers.jpeg" alt="" loading="lazy"><div class="gh-cap"><h3>روح الفريق</h3><p>لحظة من لحظات HELIX</p></div></div>
+  </div>
+  <div class="gath-grid" style="margin-top:3px">
+    <div class="gi-small" onclick="openLb('gathering',2)"><img src="images/presentation_1.png" alt="" loading="lazy"></div>
+    <div class="gi-small" onclick="openLb('gathering',3)"><img src="images/presentation_2.png" alt="" loading="lazy"></div>
+    <div class="gi-small" onclick="openLb('gathering',4)"><img src="images/presentation_3.png" alt="" loading="lazy"></div>
+    <div class="gi-small" onclick="openLb('gathering',5)"><img src="images/presentation_4.png" alt="" loading="lazy"></div>
+    <div class="gi-small" onclick="openLb('gathering',6)"><img src="images/comp_amr_selvia.jpeg" alt="" loading="lazy"></div>
+    <div class="gi-small" onclick="openLb('gathering',7)"><img src="images/comp_two_members.jpeg" alt="" loading="lazy"></div>
+    <div class="gi-small" onclick="openLb('gathering',8)"><img src="images/comp_amr_farouk.jpeg" alt="" loading="lazy"></div>
+    <div class="gi-small" onclick="openLb('gathering',9)"><img src="images/comp_amr_flower.jpeg" alt="" loading="lazy"></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== VIDEO ===== -->
+<section id="video" class="video-section fu">
+  <div class="video-inner">
+    <video id="mainVideo" controls poster="images/comp_team_prof.jpeg" style="width:100%;max-height:80vh;display:block;object-fit:cover">
+      <source src="images/media2.mp4" type="video/mp4">
+      <source src="images/media1.mp4" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+  </div>
+  <div class="video-cap">HELIX 14 · Parabolic Trough Solar Collector · BTU 2025</div>
+</section>
+<div class="divider"></div>
+
+<!-- ===== CONTACT ===== -->
+<section id="contact" class="fu">
+  <div class="s-label">10 — تواصل معنا</div>
+  <h2 class="s-title">Get in <span class="dim">Touch</span></h2>
+  <div class="contact-wrap">
+    <div>
+      <p style="font-size:.9rem;color:var(--g6);line-height:1.9;max-width:400px;font-family:'Cairo',sans-serif;margin-bottom:0">تواصل مع فريق HELIX — نسعد بأي استفسار أو تعاون حول مشروع الطاقة الشمسية.</p>
+      <div class="contact-links">
+        <a href="mailto:helixteam86@gmail.com" class="cl"><div class="cl-icon">✉</div><div><div class="cl-tag">Email</div><div class="cl-main">helixteam86@gmail.com</div></div></a>
+        <a href="https://linkedin.com/in/Helix" target="_blank" class="cl"><div class="cl-icon">in</div><div><div class="cl-tag">LinkedIn</div><div class="cl-main">linkedin.com/in/Helix</div></div></a>
+        <a href="https://linktr.ee/qr/ec0cdf00-c3cd-4443-81e1-68286e43396f" target="_blank" class="cl"><div class="cl-icon">🔗</div><div><div class="cl-tag">All Links</div><div class="cl-main">Linktree — جميع الروابط</div></div></a>
+      </div>
+    </div>
+    <div>
+      <a href="https://linktr.ee/qr/ec0cdf00-c3cd-4443-81e1-68286e43396f" target="_blank">
+        <div class="qr-card">
+          <img src="images/logo_qr.png" alt="QR Code">
+          <div class="qr-lbl">امسح للتواصل · Scan to connect</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-grid">
+    <div>
+      <img src="images/logo_new.png" alt="HELIX" class="ft-logo" style="height:44px;filter:none">
+      <p class="ft-desc">نظام Parabolic Trough لتركيز الطاقة الشمسية<br>جامعة بني سويف التكنولوجية · 2025</p>
+    </div>
+    <div>
+      <div class="ft-h">روابط سريعة</div>
+      <ul class="ft-links">
+        <li><a href="#about">عن المشروع</a></li>
+        <li><a href="#timeline">المراحل</a></li>
+        <li><a href="#designs">التصاميم</a></li>
+        <li><a href="#work">التنفيذ</a></li>
+        <li><a href="#competitions">المسابقات</a></li>
+        <li><a href="#team">الفريق</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-h">تواصل</div>
+      <ul class="ft-links">
+        <li><a href="mailto:helixteam86@gmail.com">helixteam86@gmail.com</a></li>
+        <li><a href="https://linkedin.com/in/Helix" target="_blank">LinkedIn</a></li>
+        <li><a href="https://linktr.ee/qr/ec0cdf00-c3cd-4443-81e1-68286e43396f" target="_blank">Linktree</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bottom">
+    <span class="ft-copy">© 2025 HELIX PROJECT · Developed by Amr Elrawy · All rights reserved</span>
+    <div class="ft-btu"><img src="images/btu_logo.jpg" alt="BTU"><span class="ft-copy">Beni-Suef Technological University</span></div>
+  </div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb">
+  <button class="lb-x" onclick="closeLb()">✕</button>
+  <button class="lbn lbp" onclick="lbNav(-1)">›</button>
+  <img class="lb-img" id="lbImg" src="" alt="">
+  <button class="lbn lbnx" onclick="lbNav(1)">‹</button>
+  <div class="lb-info" id="lbInfo"></div>
+</div>
+
+<!-- MEMBER MODAL -->
+<div class="mem-modal" id="memModal">
+  <div class="mm-inner">
+    <img class="mm-img" id="mmImg" src="" alt="">
+    <div class="mm-name" id="mmName"></div>
+    <div class="mm-role" id="mmRole"></div>
+    <button class="mm-close" onclick="closeMemModal()">إغلاق</button>
+  </div>
+</div>
+
+<script>
+// ===== CURSOR (fast & light) =====
+const cur=document.getElementById('cur'),curf=document.getElementById('curf');
+let mx=0,my=0,fx=0,fy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){fx+=(mx-fx)*.18;fy+=(my-fy)*.18;curf.style.left=fx+'px';curf.style.top=fy+'px';requestAnimationFrame(loop)})();
+
+// ===== WELCOME MODAL =====
+function closeWelcome(){
+  const m=document.getElementById('welcomeModal');
+  m.classList.add('hidden');
+  setTimeout(()=>m.style.display='none',600);
+}
+setTimeout(()=>{},100);
+
+// ===== VIDEO — fully muted =====
+const vid=document.getElementById('mainVideo');
+vid.muted=true;
+vid.volume=0;
+
+// ===== ANIMATED COUNTERS =====
+const coObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target,target=parseInt(el.dataset.target),suf=el.dataset.suffix||'';
+    if(target===0){el.textContent='0'+suf;coObs.unobserve(el);return;}
+    let s=0;const dur=1600;
+    const step=ts=>{
+      if(!s)s=ts;
+      const p=Math.min((ts-s)/dur,1),ease=1-Math.pow(1-p,3);
+      el.textContent=Math.floor(ease*target)+suf;
+      if(p<1)requestAnimationFrame(step);
+      else{el.textContent=target+suf;coObs.unobserve(el);}
+    };
+    requestAnimationFrame(step);
+  });
+},{threshold:.6});
+document.querySelectorAll('.counter').forEach(el=>coObs.observe(el));
+
+// ===== TEAM DATA =====
+const team=[
+  {name:"Khaled Abdel Nasser Youssef",role:"Team Leader · TL · MDE1 · CE",img:"images/member_khaled_tl.png",badge:"tl",btext:"Team Leader"},
+  {name:"Amr Elrawy Abdel Aziz",role:"Engineer · Web Developer · EMB · PPT",img:"images/amr_elrawy_main.jpeg",badge:"dev",btext:"Web Dev",amr:true},
+  {name:"Ahmed Hussein Abdullah",role:"DOC · WORK",img:"images/member_ahmed_h.png"},
+  {name:"Ahmed Mohamed Abdel Monsef",role:"DOC · WORK",img:"images/member_ahmed_m.png"},
+  {name:"Alber Osama Ayad Fayek",role:"EMP · GD · MD",img:"images/member_alber.png"},
+  {name:"Aya Mohamed Heggo Gaflan",role:"ME2 · EMB · SIM",img:"images/member_aya.png"},
+  {name:"Basma Mohamed Hussein",role:"ME2 · RES · DOC",img:"images/member_basma.png"},
+  {name:"Farouk Mohamed Farouk",role:"EMB · SIM · TEST",img:"images/member_farouk.png"},
+  {name:"Hadeer Fawzy Fathy Mahmoud",role:"ME2 · RES",img:"images/member_hadeer.png"},
+  {name:"Khaled Mostafa Hammad",role:"TEST · SE · PE",img:"images/member_khaled_m.png"},
+  {name:"Nancy Sayed Abdel Aziz Garhy",role:"RES · DOC · SE",img:"images/member_nancy.png"},
+  {name:"Seham Ramadan Mohamed",role:"SE · PE · EMB",img:"images/member_seham.png"},
+  {name:"Selvia Sameh Gerges",role:"SE · PE · RES",img:"images/member_selvia.png"},
+  {name:"Soliman Ehab Soliman Arab",role:"DOC · WORK",img:"images/member_soliman.png"}
+];
+document.getElementById('teamList').innerHTML=team.map((m,i)=>`
+  <div class="tm${m.amr?' amr-member':''}" onclick="openMem(${i})">
+    <div class="tm-n">${String(i+1).padStart(2,'0')}</div>
+    <div><img src="${m.img}" alt="${m.name}" class="tm-av" onerror="this.style.opacity='.2'"></div>
+    <div class="tm-info"><h3>${m.name}</h3><p>${m.role}</p></div>
+    ${m.badge?`<span class="tm-badge ${m.badge}">${m.btext}</span>`:''}
+  </div>`).join('');
+
+// ===== LIGHTBOX =====
+const lbs={
+  designs:['images/cad_angle1.jpeg','images/cad_full_dark.jpeg','images/cad_box_closeup.jpeg','images/cad_side.jpeg','images/cad_bearing_detail.jpeg','images/cad_tank_detail.jpeg','images/cad_team_close.jpeg','images/cad_pulley_detail.jpeg','images/cad_frame_joint.jpeg','images/cad_bearing2.jpeg','images/cad_front.jpeg','images/cad_drawing2.png','images/cad_drawing1.png'],
+  work:['images/elec_control_box.jpeg','images/elec_relay_box.jpeg','images/work_laser_machine.jpeg','images/elec_control_box2.jpeg','images/tank_welding.jpeg','images/tank_body.jpeg','images/copper_coil.jpeg','images/tank_black_top.jpeg','images/tank_black_side.jpeg','images/tank_cap.jpeg'],
+  components:['images/elec_arduino_mega.jpeg','images/elec_arduino_uno.jpeg','images/elec_l298n.jpeg','images/elec_relay_module.jpeg','images/elec_dht.jpeg','images/elec_lcd.jpeg','images/elec_psu_main.jpeg','images/elec_breaker_schneider.jpeg','images/elec_breaker_himel.jpeg','images/elec_indicators.jpeg','images/elec_buzzer2.jpeg','images/elec_potentiometer.jpeg','images/elec_linear_actuator.jpeg','images/elec_bearing_skf.jpeg','images/elec_terminals.jpeg','images/panel_engraved.jpeg'],
+  visit:['images/visit_1.jpeg','images/visit_2.jpeg','images/visit_3.jpeg','images/visit_4.jpeg','images/visit_5.jpeg','images/visit_6.jpeg','images/visit_7.jpeg','images/visit_8.jpeg','images/visit_9.jpeg','images/visit_srta_group.jpeg','images/visit_srta_full.jpeg'],
+  competitions:['images/comp_team_prof.jpeg','images/pres_judge.jpeg','images/comp_amr_exhibition.jpeg','images/comp_team_prof2.jpeg','images/comp_discussion.jpeg','images/comp_upskill.jpeg','images/comp_four_members.jpeg','images/pres_selvia.jpeg','images/pres_hadeer.jpeg','images/pres_amr_laptop.jpeg'],
+  gathering:['images/gathering_university.jpeg','images/comp_flowers.jpeg','images/presentation_1.png','images/presentation_2.png','images/presentation_3.png','images/presentation_4.png','images/comp_amr_selvia.jpeg','images/comp_two_members.jpeg','images/comp_amr_farouk.jpeg','images/comp_amr_flower.jpeg'],
+  amr:['images/amr_elrawy_main.jpeg','images/amr_elrawy_project.jpeg']
+};
+let cg='',ci=0;
+function openLb(g,i){cg=g;ci=i;document.getElementById('lbImg').src=lbs[g][i];document.getElementById('lbInfo').textContent=(i+1)+' / '+lbs[g].length;document.getElementById('lb').classList.add('open');document.body.style.overflow='hidden'}
+function lbNav(d){const a=lbs[cg];ci=(ci+d+a.length)%a.length;document.getElementById('lbImg').src=a[ci];document.getElementById('lbInfo').textContent=(ci+1)+' / '+a.length}
+function closeLb(){document.getElementById('lb').classList.remove('open');document.body.style.overflow=''}
+document.getElementById('lb').addEventListener('click',e=>{if(e.target===document.getElementById('lb'))closeLb()});
+document.addEventListener('keydown',e=>{if(!document.getElementById('lb').classList.contains('open'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')lbNav(1);if(e.key==='ArrowRight')lbNav(-1)});
+
+// ===== SUPERVISOR MODAL =====
+function openSupModal(id,name,img){
+  document.getElementById('smName').textContent=name;
+  document.getElementById('smImg').src=img;
+  document.getElementById('supModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeSupModal(){document.getElementById('supModal').classList.remove('open');document.body.style.overflow=''}
+document.getElementById('supModal').addEventListener('click',e=>{if(e.target===document.getElementById('supModal'))closeSupModal()});
+
+// ===== MEMBER MODAL =====
+function openMem(i){
+  const m=team[i];
+  document.getElementById('mmImg').src=m.img;
+  document.getElementById('mmName').textContent=m.name;
+  document.getElementById('mmRole').textContent=m.role;
+  document.getElementById('memModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeMemModal(){document.getElementById('memModal').classList.remove('open');document.body.style.overflow=''}
+document.getElementById('memModal').addEventListener('click',e=>{if(e.target===document.getElementById('memModal'))closeMemModal()});
+
+// ===== FADE UP =====
+const fuObs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vis');fuObs.unobserve(x.target)}})},{threshold:.05});
+document.querySelectorAll('.fu').forEach(el=>fuObs.observe(el));
+</script>
+</body>
+</html>
